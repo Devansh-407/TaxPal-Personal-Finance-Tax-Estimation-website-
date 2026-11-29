@@ -1,70 +1,93 @@
-# Getting Started with Create React App
+# TaxPal – Personal Finance & Tax Estimator for Freelancers
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+TaxPal is a full-stack MERN web application that lets freelancers and gig workers track income and expenses, set monthly budgets, estimate slab-based tax for five countries, follow advance-tax deadlines, and generate financial reports for tax filing.
 
-## Available Scripts
+## Problem Statement
 
-In the project directory, you can run:
+Freelancers and gig workers earn irregular income from several clients and platforms, yet most track it manually in spreadsheets. This is error-prone and gives little insight into spending. Tax estimation is harder still: slab rates, deductions, cess and quarterly advance-tax deadlines differ by country, so users may overpay, underpay or miss deadlines. TaxPal combines tracking, budgeting, tax estimation and reporting in one platform.
 
-### `npm start`
+## Features
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+**Authentication**
+- Registration with name, email, country and income bracket
+- Email/password and Google sign-in via Firebase
+- Firebase ID-token verification on all protected APIs
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+**Transactions & Categories**
+- Add and delete income and expense transactions (amount, category, date, description, notes)
+- Filter by type, search by description or category
+- Default categories plus custom categories with colors
 
-### `npm test`
+**Budgets & Dashboard**
+- Monthly budget per category with automatic spent-vs-budget calculation
+- Income vs expense monthly bar chart
+- Expense breakdown pie chart with percentages
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+**Tax Estimation**
+- Countries: India, United States, United Kingdom, Canada, Australia
+- Slab-based calculation for FY 2025–26 with quarter selection (Q1–Q4 and Annual)
+- Country-specific deduction inputs
+- One saved estimate per user, country, year and quarter
+- Tax history with payment status (pending / paid)
+- Compliance calendar with deadline status and a reminder when a deadline is within 15 days
 
-### `npm run build`
+**Reports**
+- Income Statement, Tax Summary and Expense Report
+- Period and format selection (PDF / CSV / TXT)
+- Preview, print, download and delete, with report history
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## Tech Stack
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+| Layer | Technologies |
+|---|---|
+| Frontend | React.js, React Router, JavaScript, CSS, Axios |
+| Visualization | Recharts |
+| Backend | Node.js, Express.js, REST APIs, CORS, dotenv |
+| Authentication | Firebase Authentication, Firebase Admin SDK |
+| Database | MongoDB with Mongoose |
+| Tax Engine | Country-wise calculator functions |
+| Deployment | Render / Vercel / Azure / Oracle Cloud |
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## System Architecture
 
-### `npm run eject`
+The user logs in through Firebase. The React frontend sends the ID token with each API request. Express middleware verifies it and routes the request to the Transaction & Budget, Tax Estimation or Report module. MongoDB data is validated and returned as charts, estimates or reports.
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+```
+USER (Web Browser)
+        │
+FRONTEND  – React.js, React Router, Axios, Recharts
+        │
+BACKEND   – Node.js, Express.js, REST APIs, Firebase Token Middleware
+        │
+BUSINESS LOGIC – Transaction + Budget + Category + Tax Engine + Report Controllers
+        │
+   ┌────┴─────────────┬──────────────┬─────────────────┐
+Firebase Auth   MongoDB/Mongoose   Tax Engine     Deployment & VCS
+```
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## Data Design
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+| Entity | Attributes |
+|---|---|
+| User | firebaseId, name, email, country, income_bracket, createdAt |
+| Transaction | _id, firebaseId, type, category, amount, description, date, notes |
+| Category | _id, name, type (income/expense), color, firebaseId (`GLOBAL` for defaults) |
+| Budget | _id, firebaseId, category, type, amount, month, description |
+| Tax Estimate | _id, firebaseId, country, year, quarter, income, deductions, estimatedTax, status |
+| Report | _id, firebaseId, reportName, reportType, period, format, status, dataSnapshot, fileUrl |
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+## Tax Estimation Logic
 
-## Learn More
+```
+Taxable Income       = max(0, Gross Income − Standard Deduction)
+Progressive Slab Tax = Σ rᵢ × max(0, min(T, Uᵢ) − Lᵢ)
+Effective Tax Rate   = (Estimated Tax / Income) × 100
+```
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+`T` = taxable income; `Lᵢ`, `Uᵢ` = lower/upper limit of slab *i*; `rᵢ` = slab rate.
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+- Standard deduction / allowance: India ₹75,000 · United States $15,000 · United Kingdom £12,570
+- **India:** Total Tax = Tax × (1 + 0.04) (4% Health & Education Cess)
+- **Australia:** Total Tax = Tax + 0.02 × Income (2% Medicare Levy)
 
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Slab values reflect FY 2025–26 and must be updated manually when tax laws change.
