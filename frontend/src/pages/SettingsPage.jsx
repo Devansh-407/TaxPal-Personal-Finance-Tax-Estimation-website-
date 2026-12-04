@@ -1,10 +1,8 @@
-
 import React, { useState, useEffect } from "react";
-import CategoryManagement from "./CategorySettings"; 
+import CategoryManagement from "./CategorySettings";
 
 const SettingsPage = () => {
   const [activeSubTab, setActiveSubTab] = useState("categories");
-
 
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
   const isMobile = windowWidth < 768;
@@ -23,51 +21,51 @@ const SettingsPage = () => {
       </header>
 
       <div style={{
-        ...settingsLayout, 
+        ...settingsLayout,
         flexDirection: isMobile ? "column" : "row",
         gap: isMobile ? "20px" : "40px"
       }}>
-       
         <aside style={{
-          ...settingsMenu, 
+          ...settingsMenu,
           flexDirection: isMobile ? "row" : "column",
           width: isMobile ? "100%" : "200px",
           overflowX: isMobile ? "auto" : "visible",
           paddingBottom: isMobile ? "10px" : "0",
-          WebkitOverflowScrolling: "touch", 
+          WebkitOverflowScrolling: "touch",
         }}>
-          <button 
+          <button
             style={{
               ...(activeSubTab === "profile" ? activeMenuItem : menuItem),
               whiteSpace: isMobile ? "nowrap" : "normal"
-            }} 
+            }}
             onClick={() => setActiveSubTab("profile")}
           >
             👤 Profile
           </button>
-          <button 
+          <button
             style={{
               ...(activeSubTab === "categories" ? activeMenuItem : menuItem),
               whiteSpace: isMobile ? "nowrap" : "normal"
-            }} 
+            }}
             onClick={() => setActiveSubTab("categories")}
           >
-            🏷️ Categories
+
+          🏷️ Categories
           </button>
-          <button 
+          <button
             style={{
               ...(activeSubTab === "notifications" ? activeMenuItem : menuItem),
               whiteSpace: isMobile ? "nowrap" : "normal"
-            }} 
+            }}
             onClick={() => setActiveSubTab("notifications")}
           >
             🔔 Notifications
           </button>
-          <button 
+          <button
             style={{
               ...(activeSubTab === "security" ? activeMenuItem : menuItem),
               whiteSpace: isMobile ? "nowrap" : "normal"
-            }} 
+            }}
             onClick={() => setActiveSubTab("security")}
           >
             🔒 Security
@@ -95,27 +93,28 @@ const settingsSubtitle = { color: "#64748b", fontSize: "14px", marginTop: "4px" 
 const settingsLayout = { display: "flex" };
 const settingsMenu = { display: "flex", gap: "10px", flexShrink: 0 };
 
-const menuItem = { 
-  textAlign: "left", 
-  padding: "10px 16px", 
-  background: "none", 
-  border: "1px solid transparent", 
-  cursor: "pointer", 
-  borderRadius: "8px", 
+const menuItem = {
+  textAlign: "left",
+  padding: "10px 16px",
+  background: "none",
+  border: "1px solid transparent",
+  cursor: "pointer",
+  borderRadius: "8px",
   color: "#64748b",
   fontSize: "14px",
   transition: "all 0.2s ease"
 };
 
-const activeMenuItem = { 
-  ...menuItem, 
-  background: "#f1f5f9", 
-  color: "#3b82f6", 
+const activeMenuItem = {
+  ...menuItem,
+  background: "#f1f5f9",
+  color: "#3b82f6",
   fontWeight: "600",
-  border: "1px solid #e2e8f0" 
+  border: "1px solid #e2e8f0"
 };
 
-const settingsContent = { flex: 1, minWidth: 0 }; 
+const settingsContent = { flex: 1, minWidth: 0 };
 const emptyPlaceholder = { padding: "40px", textAlign: "center", background: "#f8fafc", borderRadius: "12px", color: "#94a3b8", border: "2px dashed #e2e8f0" };
 
 export default SettingsPage;
+

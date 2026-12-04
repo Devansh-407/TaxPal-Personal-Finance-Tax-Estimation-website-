@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-const Category = require('./models/Category'); 
+const Category = require('./models/Category');
 const dotenv = require('dotenv');
 dotenv.config();
 
